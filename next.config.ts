@@ -1,21 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  webpack: (config, { dev }) => {
-    if (dev) {
-      config.watchOptions = {
-        ...config.watchOptions,
-        ignored: [
-          "**/node_modules/**",
-          "**/.git/**",
-          "C:/DumpStack.log.tmp",
-          "C:/hiberfil.sys",
-          "C:/pagefile.sys",
-          "C:/swapfile.sys",
-        ],
-      };
-    }
-    return config;
+  // Next.js 16: Turbopack is the default bundler
+  turbopack: {
+    root: __dirname,
   },
 };
 
