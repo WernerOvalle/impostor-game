@@ -25,8 +25,8 @@ export default function WordRevealScreen({ players, onAllRevealed }: Props) {
   };
 
   return (
-    <div className="min-h-screen min-h-dvh flex flex-col items-center justify-center px-4 sm:px-6 py-12 relative overflow-hidden">
-      
+    <div className="min-h-screen min-h-dvh flex flex-col items-center px-4 sm:px-6 relative overflow-hidden">
+
       {/* ── Background Effects ── */}
       {revealed && currentPlayer.isImpostor && (
         <div className="absolute inset-0 bg-red-900/10 pointer-events-none animate-pulse mix-blend-overlay" />
@@ -35,8 +35,8 @@ export default function WordRevealScreen({ players, onAllRevealed }: Props) {
         <div className="absolute inset-0 bg-green-900/10 pointer-events-none mix-blend-overlay" />
       )}
 
-      {/* ── Progress Bar ── */}
-      <div className="absolute top-10 w-full max-w-2xl px-6">
+      {/* ── Progress Bar — flujo normal para evitar solapamiento ── */}
+      <div className="w-full max-w-2xl px-2 pt-8 pb-4 shrink-0 relative z-10">
         <div className="flex items-center justify-between mb-3">
           <span className="text-xs text-gray-500 font-bold uppercase tracking-widest">
             Fase de Roles
@@ -62,8 +62,8 @@ export default function WordRevealScreen({ players, onAllRevealed }: Props) {
       </div>
 
       {/* ── Main Container ── */}
-      <div className="w-full max-w-xl flex-1 flex flex-col justify-center items-center relative z-10">
-        
+      <div className="w-full max-w-xl flex-1 flex flex-col justify-center items-center relative z-10 py-4">
+
         {!revealed ? (
           /* ── Pantalla: Pasar el Teléfono ── */
           <div className="text-center w-full animate-slide-up">
@@ -96,49 +96,58 @@ export default function WordRevealScreen({ players, onAllRevealed }: Props) {
         ) : (
           /* ── Pantalla: Mostrar Rol ── */
           <div className="text-center w-full animate-slide-up">
-            <p className="text-gray-500 text-sm font-bold uppercase tracking-widest mb-6">
-              Tu rol asignado, <span className="text-white bg-white/10 px-3 py-1 rounded-full ml-1">{currentPlayer.name}</span>
+            <p className="text-gray-400 text-xs font-bold uppercase tracking-widest mb-5">
+              Rol de{" "}
+              <span className="text-white bg-white/10 px-3 py-1 rounded-full">
+                {currentPlayer.name}
+              </span>
             </p>
 
             {currentPlayer.isImpostor ? (
               /* Impostor Card */
-              <div className="rounded-[2.5rem] p-8 sm:p-12 lg:p-16 mb-8 border-2 border-red-900/80 bg-gradient-to-br from-[#1f0808] to-[#0a0202] glow-red animate-fade-in shadow-[0_20px_50px_rgba(220,38,38,0.15)] relative overflow-hidden">
+              <div className="rounded-[2.5rem] p-8 sm:p-12 lg:p-16 mb-6 border-2 border-red-800/60 bg-gradient-to-br from-[#1f0808] to-[#0a0202] glow-red animate-fade-in shadow-[0_20px_50px_rgba(220,38,38,0.15)] relative overflow-hidden">
                 <div className="absolute top-0 right-0 w-64 h-64 bg-red-600/10 rounded-full blur-[80px] -translate-y-1/2 translate-x-1/3" />
-                <div className="text-7xl sm:text-8xl lg:text-9xl mb-6 select-none relative z-10 drop-shadow-[0_0_20px_rgba(239,68,68,0.8)]">☠️</div>
+                <div className="text-7xl sm:text-8xl lg:text-9xl mb-5 select-none relative z-10">☠️</div>
                 <p
-                  className="text-red-500 text-4xl sm:text-5xl lg:text-7xl font-black tracking-wide sm:tracking-widest text-glow-red relative z-10"
-                  style={{ fontFamily: "var(--font-orbitron)" }}
+                  className="text-white text-4xl sm:text-5xl lg:text-7xl font-black tracking-wide sm:tracking-widest relative z-10"
+                  style={{
+                    fontFamily: "var(--font-orbitron)",
+                    textShadow: "0 2px 4px rgba(0,0,0,0.9), 0 0 16px rgba(239,68,68,0.5)",
+                  }}
                 >
                   IMPOSTOR
                 </p>
-                <div className="mt-8 border-t-2 border-red-900/30 pt-6 max-w-sm mx-auto relative z-10">
-                  <p className="text-red-300 text-base font-semibold leading-relaxed">
+                <div className="mt-7 border-t border-red-900/40 pt-5 max-w-sm mx-auto relative z-10">
+                  <p className="text-red-200 text-sm sm:text-base font-semibold leading-relaxed">
                     No tienes palabra secreta. Escucha e intenta adivinarla.
                   </p>
-                  <p className="text-red-500 text-sm font-bold mt-3 uppercase tracking-widest">
+                  <p className="text-red-400 text-xs font-bold mt-3 uppercase tracking-widest">
                     ¡Camúflate y sobrevive!
                   </p>
                 </div>
               </div>
             ) : (
               /* Civil Card */
-              <div className="rounded-[2.5rem] p-10 sm:p-16 mb-8 border-2 border-green-900/80 bg-gradient-to-br from-[#0a1f0d] to-[#020a03] glow-green animate-fade-in shadow-[0_20px_50px_rgba(34,197,94,0.15)] relative overflow-hidden">
+              <div className="rounded-[2.5rem] p-8 sm:p-12 lg:p-16 mb-6 border-2 border-green-900/60 bg-gradient-to-br from-[#0a1f0d] to-[#020a03] glow-green animate-fade-in shadow-[0_20px_50px_rgba(34,197,94,0.15)] relative overflow-hidden">
                 <div className="absolute top-0 left-0 w-64 h-64 bg-green-600/10 rounded-full blur-[80px] -translate-y-1/2 -translate-x-1/3" />
-                <div className="text-8xl sm:text-9xl mb-6 select-none relative z-10 drop-shadow-[0_0_20px_rgba(34,197,94,0.6)]">🕵️</div>
-                <p className="text-green-500/60 text-xs font-black uppercase tracking-widest mb-3 relative z-10">
+                <div className="text-7xl sm:text-8xl lg:text-9xl mb-5 select-none relative z-10">🕵️</div>
+                <p className="text-green-400/70 text-xs font-black uppercase tracking-widest mb-3 relative z-10">
                   Palabra secreta
                 </p>
                 <p
-                  className="text-green-400 text-5xl sm:text-6xl font-black tracking-wide text-glow-green relative z-10 break-words"
-                  style={{ fontFamily: "var(--font-orbitron)" }}
+                  className="text-white text-4xl sm:text-5xl lg:text-6xl font-black tracking-wide relative z-10 break-words"
+                  style={{
+                    fontFamily: "var(--font-orbitron)",
+                    textShadow: "0 2px 4px rgba(0,0,0,0.9), 0 0 16px rgba(34,197,94,0.45)",
+                  }}
                 >
                   {currentPlayer.word}
                 </p>
-                <div className="mt-8 border-t-2 border-green-900/30 pt-6 max-w-sm mx-auto relative z-10">
+                <div className="mt-7 border-t border-green-900/40 pt-5 max-w-sm mx-auto relative z-10">
                   <p className="text-green-200 text-sm font-semibold leading-relaxed">
                     Di palabras relacionadas sutilmente.
                   </p>
-                  <p className="text-green-500 text-xs font-bold mt-3 uppercase tracking-widest">
+                  <p className="text-green-400 text-xs font-bold mt-3 uppercase tracking-widest">
                     Encuentra al impostor antes de que adivine.
                   </p>
                 </div>
