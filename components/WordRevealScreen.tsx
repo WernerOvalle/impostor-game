@@ -102,11 +102,11 @@ export default function WordRevealScreen({ players, onAllRevealed }: Props) {
 
             {currentPlayer.isImpostor ? (
               /* Impostor Card */
-              <div className="rounded-[2.5rem] p-10 sm:p-16 mb-8 border-2 border-red-900/80 bg-gradient-to-br from-[#1f0808] to-[#0a0202] glow-red animate-fade-in shadow-[0_20px_50px_rgba(220,38,38,0.15)] relative overflow-hidden">
+              <div className="rounded-[2.5rem] p-8 sm:p-12 lg:p-16 mb-8 border-2 border-red-900/80 bg-gradient-to-br from-[#1f0808] to-[#0a0202] glow-red animate-fade-in shadow-[0_20px_50px_rgba(220,38,38,0.15)] relative overflow-hidden">
                 <div className="absolute top-0 right-0 w-64 h-64 bg-red-600/10 rounded-full blur-[80px] -translate-y-1/2 translate-x-1/3" />
-                <div className="text-8xl sm:text-9xl mb-6 select-none relative z-10 drop-shadow-[0_0_20px_rgba(239,68,68,0.8)]">☠️</div>
+                <div className="text-7xl sm:text-8xl lg:text-9xl mb-6 select-none relative z-10 drop-shadow-[0_0_20px_rgba(239,68,68,0.8)]">☠️</div>
                 <p
-                  className="text-red-500 text-5xl sm:text-7xl font-black tracking-widest text-glow-red relative z-10"
+                  className="text-red-500 text-4xl sm:text-5xl lg:text-7xl font-black tracking-wide sm:tracking-widest text-glow-red relative z-10"
                   style={{ fontFamily: "var(--font-orbitron)" }}
                 >
                   IMPOSTOR
