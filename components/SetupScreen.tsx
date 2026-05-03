@@ -77,7 +77,7 @@ export default function SetupScreen({ onStart }: Props) {
               <label className="block text-xs text-gray-400 font-bold uppercase tracking-widest mb-3 pl-1">
                 Agregar jugador
               </label>
-              <div className="flex gap-2 relative">
+              <div className="flex gap-2 relative items-stretch">
                 <input
                   ref={inputRef}
                   type="text"
@@ -87,11 +87,11 @@ export default function SetupScreen({ onStart }: Props) {
                   placeholder="Nombre..."
                   maxLength={20}
                   autoComplete="off"
-                  className="flex-1 bg-[#050510] border border-[#2a2a5a] focus:border-red-500 focus:ring-1 focus:ring-red-500 rounded-2xl px-5 py-4 text-white text-base outline-none transition placeholder-gray-700 shadow-inner"
+                  className="flex-1 min-w-0 bg-[#050510] border border-[#2a2a5a] focus:border-red-500 focus:ring-1 focus:ring-red-500 rounded-2xl px-4 sm:px-5 py-3.5 sm:py-4 text-sm sm:text-base text-white outline-none transition placeholder-gray-700 shadow-inner"
                 />
                 <button
                   onClick={addPlayer}
-                  className="btn-press w-14 h-14 bg-red-600 hover:bg-red-500 active:bg-red-700 text-white rounded-2xl text-2xl font-black transition flex items-center justify-center shrink-0 glow-red"
+                  className="btn-press w-12 sm:w-14 bg-red-600 hover:bg-red-500 active:bg-red-700 text-white rounded-2xl text-2xl font-black transition flex items-center justify-center shrink-0 glow-red"
                 >
                   +
                 </button>
