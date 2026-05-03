@@ -41,10 +41,10 @@ export default function GameScreen({
 
   const timerTheme =
     seconds > 60
-      ? { border: "border-green-900/50", bg: "from-[#0a1a0f] to-[#040805]", bar: "bg-green-500", text: "text-green-400 text-glow-green" }
+      ? { border: "border-green-900/50", bg: "from-[#0a1a0f] to-[#040805]", bar: "bg-green-500", text: "text-white", glow: "0 2px 6px rgba(0,0,0,0.95), 0 0 18px rgba(34,197,94,0.4)" }
       : seconds > 20
-      ? { border: "border-yellow-900/50", bg: "from-[#1a180a] to-[#080703]", bar: "bg-yellow-500", text: "text-yellow-400" }
-      : { border: "border-red-900/50", bg: "from-[#2a0a0a] to-[#080202]", bar: "bg-red-500 shadow-[0_0_10px_rgba(239,68,68,0.8)]", text: "text-red-400 text-glow-red animate-pulse" };
+      ? { border: "border-yellow-900/50", bg: "from-[#1a180a] to-[#080703]", bar: "bg-yellow-500", text: "text-white", glow: "0 2px 6px rgba(0,0,0,0.95), 0 0 18px rgba(234,179,8,0.45)" }
+      : { border: "border-red-900/50", bg: "from-[#2a0a0a] to-[#080202]", bar: "bg-red-500 shadow-[0_0_10px_rgba(239,68,68,0.8)]", text: "text-white animate-pulse", glow: "0 2px 6px rgba(0,0,0,0.95), 0 0 18px rgba(239,68,68,0.5)" };
 
   /* ── RESULTADO ── */
   if (showResult) {
@@ -177,8 +177,8 @@ export default function GameScreen({
           
           <div className="flex justify-center mb-8 relative z-10">
             <p
-              className={`text-8xl sm:text-[9rem] font-black tabular-nums leading-none tracking-tight drop-shadow-2xl ${timerTheme.text}`}
-              style={{ fontFamily: "var(--font-orbitron)" }}
+              className={`text-6xl sm:text-8xl lg:text-[9rem] font-black tabular-nums leading-none tracking-tight ${timerTheme.text}`}
+              style={{ fontFamily: "var(--font-orbitron)", textShadow: timerTheme.glow }}
             >
               {mins}:{secs}
             </p>
