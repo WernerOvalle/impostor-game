@@ -52,8 +52,8 @@ export default function GameScreen({
       <div className="min-h-screen flex flex-col items-center justify-center px-4 py-12">
         <div className="w-full max-w-4xl flex flex-col items-center animate-slide-up">
           <h2
-            className="text-4xl sm:text-5xl font-black text-center text-red-500 tracking-widest mb-10 uppercase text-glow-red drop-shadow-2xl"
-            style={{ fontFamily: "var(--font-orbitron)" }}
+            className="text-4xl sm:text-5xl font-black text-center text-white tracking-widest mb-10 uppercase"
+            style={{ fontFamily: "var(--font-orbitron)", textShadow: "0 2px 6px rgba(0,0,0,0.95), 0 0 18px rgba(239,68,68,0.5)" }}
           >
             RESULTADO FINAL
           </h2>
@@ -72,8 +72,8 @@ export default function GameScreen({
                 </div>
                 <p className="text-gray-400 text-xs uppercase tracking-widest mb-2 font-medium">La palabra secreta era</p>
                 <p
-                  className="text-green-400 text-5xl sm:text-6xl font-black text-glow-green break-words"
-                  style={{ fontFamily: "var(--font-orbitron)" }}
+                  className="text-white text-4xl sm:text-5xl font-black break-words"
+                  style={{ fontFamily: "var(--font-orbitron)", textShadow: "0 2px 6px rgba(0,0,0,0.95), 0 0 16px rgba(34,197,94,0.45)" }}
                 >
                   {secretWord}
                 </p>
