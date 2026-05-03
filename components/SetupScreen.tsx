@@ -247,6 +247,11 @@ export default function SetupScreen({ onStart }: Props) {
             </div>
           </div>
         </div>
+
+        {/* ── Footer Credit ── */}
+        <p className="mt-8 text-gray-600 text-xs tracking-widest uppercase font-semibold animate-slide-up" style={{ animationDelay: "0.2s" }}>
+          Made by Werner Ovalle
+        </p>
       </div>
     </div>
   );
