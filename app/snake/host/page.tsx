@@ -152,7 +152,7 @@ export default function SnakeHostPage() {
   const connected = new Set(connectedIds);
 
   return (
-    <div className="flex h-screen h-dvh flex-col overflow-hidden">
+    <div className="flex h-dvh flex-col overflow-hidden">
       {/* Barra superior */}
       <header className="flex shrink-0 items-center justify-between gap-4 px-6 py-4">
         <BackToMenu />

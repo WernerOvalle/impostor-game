@@ -140,7 +140,10 @@ export default function SnakeControllerPage() {
 
   return (
     <div
-      className="flex h-screen h-dvh flex-col overflow-hidden overscroll-none px-4 pb-6 pt-3 select-none"
+      // Solo h-dvh: con h-screen (100vh) la barra inferior del navegador móvil tapaba la flecha de abajo.
+      className={`flex h-dvh flex-col overscroll-none px-4 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] select-none ${
+        join ? "overflow-hidden" : "overflow-y-auto"
+      }`}
       style={{ touchAction: join ? "none" : "auto" }}
     >
       {/* Aviso en horizontal: el mando se usa en vertical */}
@@ -229,8 +232,8 @@ export default function SnakeControllerPage() {
         </div>
       ) : (
         /* ── Mando: color, estado y flechas (nunca el tablero) ── */
-        <div className="flex flex-1 flex-col items-center justify-between gap-4 pt-4">
-          <div className="flex w-full max-w-md flex-col items-center gap-3">
+        <div className="flex min-h-0 flex-1 flex-col items-center gap-3 pt-3 [@media(max-height:700px)]:gap-2 [@media(max-height:700px)]:pt-1">
+          <div className="flex w-full max-w-md shrink-0 flex-col items-center gap-3 [@media(max-height:700px)]:gap-2">
             <div className="flex items-center gap-3">
               <span className="h-10 w-10 rounded-xl" style={{ background: accent, boxShadow: `0 0 20px ${accent}` }} aria-hidden />
               <div>
@@ -238,17 +241,20 @@ export default function SnakeControllerPage() {
                 {color && <p className="text-xs font-bold uppercase tracking-widest" style={{ color: accent }}>{color.name}</p>}
               </div>
             </div>
-            <div className="card w-full rounded-2xl p-4 text-center">
-              <p className="text-2xl font-black uppercase tracking-wider" style={{ fontFamily: "var(--font-orbitron)", color: accent }}>
+            <div className="card w-full rounded-2xl p-4 text-center [@media(max-height:700px)]:p-2">
+              <p className="text-2xl font-black uppercase tracking-wider [@media(max-height:700px)]:text-xl" style={{ fontFamily: "var(--font-orbitron)", color: accent }}>
                 {title}
               </p>
-              <p className="mt-1 text-sm text-gray-400">{detail}</p>
+              <p className="mt-1 text-sm text-gray-400 [@media(max-height:620px)]:hidden">{detail}</p>
               {you && you.phase !== "lobby" && (
-                <p className="mt-2 text-lg font-black text-yellow-300">{you.score} pts</p>
+                <p className="mt-2 text-lg font-black text-yellow-300 [@media(max-height:700px)]:mt-0">{you.score} pts</p>
               )}
             </div>
           </div>
-          <DPad onDir={onDir} disabled={!canMove} color={accent} />
+          {/* El D-pad usa el espacio restante: se encoge si la pantalla es baja y nunca queda tapado. */}
+          <div className="flex min-h-0 w-full flex-1 items-center justify-center" style={{ containerType: "size" }}>
+            <DPad onDir={onDir} disabled={!canMove} color={accent} />
+          </div>
         </div>
       )}
     </div>

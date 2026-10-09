@@ -18,8 +18,9 @@ const BUTTONS: { dir: Dir; label: string; area: string; aria: string }[] = [
 export default function DPad({ onDir, disabled = false, color }: Props) {
   return (
     <div
-      className="grid aspect-square w-full max-w-[22rem] grid-cols-3 grid-rows-3 gap-3 select-none"
-      style={{ touchAction: "none" }}
+      className="grid grid-cols-3 grid-rows-3 gap-3 select-none"
+      // Cuadrado que cabe en el contenedor (container query units): ancho y alto disponibles, máx. 22rem.
+      style={{ touchAction: "none", width: "min(22rem, 100cqw, 100cqh)", height: "min(22rem, 100cqw, 100cqh)" }}
       onContextMenu={(e) => e.preventDefault()}
     >
       {BUTTONS.map((b) => (
