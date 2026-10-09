@@ -140,8 +140,10 @@ export default function SnakeControllerPage() {
 
   return (
     <div
-      // Solo h-dvh: con h-screen (100vh) la barra inferior del navegador móvil tapaba la flecha de abajo.
-      className={`flex h-dvh flex-col overscroll-none px-4 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] select-none ${
+      // Solo h-dvh: con h-screen (100vh) la página medía más que el área visible.
+      // En teléfonos se reserva espacio abajo porque algunas barras (p. ej. la inferior de Brave)
+      // se dibujan encima de la página sin reducir el viewport y tapaban la flecha de abajo.
+      className={`flex h-dvh flex-col overscroll-none px-4 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] pointer-coarse:pb-[max(5rem,calc(env(safe-area-inset-bottom)+1rem))] select-none ${
         join ? "overflow-hidden" : "overflow-y-auto"
       }`}
       style={{ touchAction: join ? "none" : "auto" }}
