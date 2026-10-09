@@ -1,0 +1,6 @@
+# Protección de la cadena de suministro (pnpm 10+). No modificar ni evadir.
+ignoreScripts: true
+saveExact: true
+minimumReleaseAge: 10080
+blockExoticSubdeps: true
+trustPolicy: no-downgrade

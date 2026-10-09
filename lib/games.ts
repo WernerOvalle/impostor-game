@@ -1,0 +1,44 @@
+// Catálogo de juegos del menú. Para agregar uno nuevo basta con sumar una entrada.
+export type GameEntry = {
+  id: string;
+  title: string;
+  description: string;
+  emoji: string;
+  /** Clases Tailwind del acento de la tarjeta. */
+  accent: { text: string; border: string; glow: string };
+  players: string;
+  /** Ruta donde empieza el juego (en la pantalla principal). */
+  href: string;
+  /** Si el juego usa teléfonos como mando: ruta del mando (recibe ?room=CODIGO). */
+  joinPath?: string;
+};
+
+export const GAMES: GameEntry[] = [
+  {
+    id: "impostor",
+    title: "Impostor",
+    description: "Pasen el teléfono, descubran quién no sabe la palabra secreta.",
+    emoji: "☠️",
+    accent: {
+      text: "text-red-400",
+      border: "hover:border-red-500/60",
+      glow: "hover:shadow-[0_0_40px_rgba(239,68,68,0.25)]",
+    },
+    players: "3 a 12 jugadores · un dispositivo",
+    href: "/impostor",
+  },
+  {
+    id: "snake",
+    title: "Snake",
+    description: "Todos contra todos en la pantalla grande; cada teléfono es un mando.",
+    emoji: "🐍",
+    accent: {
+      text: "text-green-400",
+      border: "hover:border-green-500/60",
+      glow: "hover:shadow-[0_0_40px_rgba(34,197,94,0.25)]",
+    },
+    players: "2 a 8 jugadores · TV/PC + teléfonos",
+    href: "/snake/host",
+    joinPath: "/snake/controller",
+  },
+];

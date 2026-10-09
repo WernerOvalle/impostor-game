@@ -9,8 +9,8 @@ const orbitron = Orbitron({
 });
 
 export const metadata: Metadata = {
-  title: "Impostor Game",
-  description: "El juego del impostor — ¿quién no sabe la palabra?",
+  title: { default: "Sala de juegos", template: "%s · Sala de juegos" },
+  description: "Juegos para jugar en grupo: Impostor y Snake multijugador con teléfonos como mandos.",
 };
 
 export const viewport: Viewport = {
