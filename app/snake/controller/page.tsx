@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import BackToMenu from "@/components/BackToMenu";
+import { useWakeLock } from "@/lib/useWakeLock";
 import DPad from "@/components/snake/DPad";
 import { getClientId, loadStoredName, storeName } from "@/lib/net/clientId";
 import { isValidRoomCode, normalizeRoomCode, ROOM_CODE_LENGTH } from "@/lib/net/roomCode";
@@ -21,34 +22,6 @@ function vibrate(pattern: number[]) {
   } catch {
     // Sin soporte de vibración.
   }
-}
-
-/** Mantiene la pantalla encendida mientras haya conexión (requiere HTTPS). */
-function useWakeLock(active: boolean) {
-  useEffect(() => {
-    if (!active || !("wakeLock" in navigator)) return;
-    let lock: WakeLockSentinel | null = null;
-    let cancelled = false;
-    const request = async () => {
-      try {
-        const l = await navigator.wakeLock.request("screen");
-        if (cancelled) void l.release();
-        else lock = l;
-      } catch {
-        // Denegado (ahorro de batería, http, etc.): seguimos sin él.
-      }
-    };
-    const onVisible = () => {
-      if (document.visibilityState === "visible") void request();
-    };
-    void request();
-    document.addEventListener("visibilitychange", onVisible);
-    return () => {
-      cancelled = true;
-      document.removeEventListener("visibilitychange", onVisible);
-      void lock?.release().catch(() => {});
-    };
-  }, [active]);
 }
 
 function statusText(you: YouMessage | null): { title: string; detail: string } {

@@ -17,15 +17,16 @@ export const GAMES: GameEntry[] = [
   {
     id: "impostor",
     title: "Impostor",
-    description: "Pasen el teléfono, descubran quién no sabe la palabra secreta.",
+    description: "Descubran quién no sabe la palabra secreta. Pasando un teléfono o cada quien con el suyo.",
     emoji: "☠️",
     accent: {
       text: "text-red-400",
       border: "hover:border-red-500/60",
       glow: "hover:shadow-[0_0_40px_rgba(239,68,68,0.25)]",
     },
-    players: "3 a 12 jugadores · un dispositivo",
+    players: "3 a 12 jugadores · un teléfono o cada quien el suyo",
     href: "/impostor",
+    joinPath: "/impostor/join",
   },
   {
     id: "snake",

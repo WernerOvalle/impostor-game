@@ -200,8 +200,23 @@ export function useHostRoom<TIn>(options: HostRoomOptions<TIn>) {
     };
 
     const ping: SystemMessage = { type: "ping" };
+    // Latidos sin enlace ICE por mando. Si un teléfono se cierra de golpe, el canal puede tardar
+    // 30 s o más en cerrarse solo; tras 2 latidos seguidos sin enlace se da por desconectado.
+    const lostBeats = new Map<DataConnection, number>();
     const heartbeat = setInterval(() => {
-      for (const p of playersMap.values()) if (p.conn) sendTo(p.conn, ping);
+      for (const p of playersMap.values()) {
+        const conn = p.conn;
+        if (!conn) continue;
+        sendTo(conn, ping);
+        const ice = conn.peerConnection?.iceConnectionState;
+        const lost = ice === "disconnected" || ice === "failed" || ice === "closed";
+        const beats = lost ? (lostBeats.get(conn) ?? 0) + 1 : 0;
+        lostBeats.set(conn, beats);
+        if (beats >= 2) {
+          lostBeats.delete(conn);
+          conn.close(); // dispara "close" → el jugador queda desconectado
+        }
+      }
     }, HEARTBEAT_INTERVAL_MS);
 
     void start().catch(() => {
