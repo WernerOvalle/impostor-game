@@ -14,7 +14,13 @@ export type VoteMessage = { type: "vote"; seat: number };
 type RoleInfo = { seat: number; isImpostor: boolean; word: string | null };
 
 export type LobbyState = { type: "state"; phase: "lobby"; players: string[] };
-export type PlayingState = { type: "state"; phase: "playing"; players: string[]; secondsLeft: number } & RoleInfo;
+export type PlayingState = {
+  type: "state";
+  phase: "playing";
+  players: string[];
+  secondsLeft: number;
+  paused: boolean; // el anfitrión pausó el reloj
+} & RoleInfo;
 export type VotingState = {
   type: "state";
   phase: "voting";
@@ -105,8 +111,8 @@ export function parseOnlineState(raw: unknown): OnlineState | null {
   const n = players.length;
 
   if (raw.phase === "playing") {
-    if (!isInt(raw.secondsLeft, 0, DEBATE_SECONDS)) return null;
-    return { type: "state", phase: "playing", players, secondsLeft: raw.secondsLeft, ...role };
+    if (!isInt(raw.secondsLeft, 0, DEBATE_SECONDS) || typeof raw.paused !== "boolean") return null;
+    return { type: "state", phase: "playing", players, secondsLeft: raw.secondsLeft, paused: raw.paused, ...role };
   }
   if (raw.phase === "voting") {
     if (raw.myVote !== null && !isInt(raw.myVote, 0, n - 1)) return null;

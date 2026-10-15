@@ -34,8 +34,8 @@ export default function SnakeHostPage() {
   const colorIndexOf = useCallback((id: string) => colorIndexRef.current.get(id) ?? 0, []);
   const nameOf = useCallback((id: string) => namesRef.current.get(id) ?? "?", []);
 
-  /** Envía a un mando su estado personal. */
-  const sendYou = useCallback((id: string) => {
+  /** Estado personal de un mando (también se reenvía con cada latido). */
+  const buildYou = useCallback((id: string): YouMessage => {
     const state = stateRef.current;
     const snake = state?.snakes.find((s) => s.id === id);
     const currentPhase = phaseRef.current;
@@ -50,13 +50,17 @@ export default function SnakeHostPage() {
       place,
       winner: !!state && state.over && state.winnerId === id,
     };
-    sendRef.current(id, msg);
+    return msg;
   }, []);
+
+  /** Envía a un mando su estado personal. */
+  const sendYou = useCallback((id: string) => sendRef.current(id, buildYou(id)), [buildYou]);
 
   const room = useHostRoom<DirMessage>({
     game: GAME,
     maxPlayers: MAX_PLAYERS,
     parseMessage: parseDirMessage,
+    snapshot: buildYou,
     onMessage: (id, msg) => {
       const state = stateRef.current;
       if (phaseRef.current === "playing" && state) queueDirection(state, id, msg.dir);

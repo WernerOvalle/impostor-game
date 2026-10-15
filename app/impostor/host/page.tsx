@@ -31,10 +31,17 @@ type Round = {
   secretWord: string;
   category: string;
   impostorSeats: Set<number>;
-  endsAt: number;
+  clock: DebateClock;
   votes: Map<string, number>; // votante → asiento votado
   verdict: Verdict | null;
 };
+
+/** Reloj del debate: corriendo hasta `endsAt`, o pausado con `remainingMs` restantes. */
+type DebateClock = { running: boolean; endsAt: number; remainingMs: number };
+
+const DEBATE_MS = DEBATE_SECONDS * 1000;
+const freshClock = (): DebateClock => ({ running: true, endsAt: Date.now() + DEBATE_MS, remainingMs: DEBATE_MS });
+const remainingMs = (c: DebateClock) => (c.running ? Math.max(0, c.endsAt - Date.now()) : c.remainingMs);
 
 export default function ImpostorHostPage() {
   const [phase, setPhase] = useState<OnlinePhase>("lobby");
@@ -73,8 +80,8 @@ export default function ImpostorHostPage() {
       const role = round.roles.get(id) ?? { isImpostor: false, word: null };
       const base = { players: round.seats.map((s) => s.name), seat, isImpostor: role.isImpostor, word: role.word };
       if (current === "playing") {
-        const secondsLeft = Math.min(DEBATE_SECONDS, Math.max(0, Math.ceil((round.endsAt - Date.now()) / 1000)));
-        return { type: "state", phase: "playing", ...base, secondsLeft };
+        const secondsLeft = Math.min(DEBATE_SECONDS, Math.ceil(remainingMs(round.clock) / 1000));
+        return { type: "state", phase: "playing", ...base, secondsLeft, paused: !round.clock.running };
       }
       if (current === "voting") {
         const voters = round.seats.filter((s) => s.id === HOST_ID || connectedRef.current.has(s.id) || round.votes.has(s.id));
@@ -153,6 +160,7 @@ export default function ImpostorHostPage() {
     game: GAME,
     maxPlayers: MAX_PLAYERS - 1, // el anfitrión ocupa un lugar
     parseMessage: parseVoteMessage,
+    snapshot: buildState,
     onMessage: (id, msg) => castVote(id, msg.seat),
     onJoin: (player) => {
       if (!namesRef.current.has(player.id) || phaseRef.current === "lobby") {
@@ -206,7 +214,7 @@ export default function ImpostorHostPage() {
       secretWord: game.secretWord,
       category: game.category,
       impostorSeats: new Set(seats.flatMap((s, i) => (roles.get(s.id)?.isImpostor ? [i] : []))),
-      endsAt: Date.now() + DEBATE_SECONDS * 1000,
+      clock: freshClock(),
       votes: new Map(),
       verdict: null,
     };
@@ -223,12 +231,24 @@ export default function ImpostorHostPage() {
     goTo("lobby");
   };
 
-  // Al terminar el tiempo de debate se pasa a votar automáticamente.
-  useEffect(() => {
-    if (phase !== "playing" || !roundRef.current) return;
-    const id = setTimeout(startVoting, Math.max(0, roundRef.current.endsAt - Date.now()));
-    return () => clearTimeout(id);
-  }, [phase, startVoting]);
+  // Reloj: el anfitrión puede pausarlo, reanudarlo o reiniciarlo. Al llegar a 0 no pasa nada solo:
+  // debaten lo que quieran y el anfitrión abre la votación con "Votar ahora".
+  const toggleClock = () => {
+    const round = roundRef.current;
+    if (!round || phaseRef.current !== "playing") return;
+    const c = round.clock;
+    round.clock = c.running
+      ? { running: false, endsAt: c.endsAt, remainingMs: remainingMs(c) }
+      : { running: true, endsAt: Date.now() + c.remainingMs, remainingMs: c.remainingMs };
+    pushAll();
+  };
+
+  const restartClock = () => {
+    const round = roundRef.current;
+    if (!round || phaseRef.current !== "playing") return;
+    round.clock = freshClock();
+    pushAll();
+  };
 
   const joinUrl = room.roomCode ? `${window.location.origin}/impostor/join?room=${room.roomCode}` : "";
   const myState = buildState(HOST_ID);
@@ -282,8 +302,27 @@ export default function ImpostorHostPage() {
             state={myState}
             receivedAt={Date.now()}
             onVote={(seat) => castVote(HOST_ID, seat)}
+            isHost
             actions={
               <div className="flex flex-col gap-2">
+                {phase === "playing" && myState.phase === "playing" && (
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={toggleClock}
+                      className="btn-press rounded-2xl border-2 border-[#2a2a5a] py-3 text-sm font-black uppercase tracking-widest text-gray-300"
+                    >
+                      {myState.paused ? "▶ Reanudar" : "⏸ Pausar reloj"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={restartClock}
+                      className="btn-press rounded-2xl border-2 border-[#2a2a5a] py-3 text-sm font-black uppercase tracking-widest text-gray-300"
+                    >
+                      ↺ Reiniciar
+                    </button>
+                  </div>
+                )}
                 {phase === "playing" && (
                   <button
                     type="button"

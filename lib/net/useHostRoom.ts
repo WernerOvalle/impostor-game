@@ -26,11 +26,19 @@ export type HostRoomOptions<TIn> = {
   onJoin?: (player: RoomPlayer, reconnect: boolean) => void;
   /** Un jugador se fue: removed = true si salió de la sala, false si solo se desconectó. */
   onLeave?: (player: RoomPlayer, removed: boolean) => void;
+  /**
+   * Estado completo y actual de un jugador. Si se define, se reenvía con cada latido: si un
+   * mensaje se pierde (pasa a veces con los primeros, justo al abrir el canal), el teléfono
+   * se corrige solo en ≤2 s.
+   */
+  snapshot?: (playerId: string) => unknown;
 };
 
 const MAX_ID_ATTEMPTS = 3;
 const OPEN_TIMEOUT_MS = 15000;
-const REJECT_CLOSE_DELAY_MS = 300;
+// El rechazo se reenvía varias veces antes de cerrar: el primer mensaje al abrir el canal puede perderse.
+const REJECT_RESEND_MS = [0, 500, 1500];
+const REJECT_CLOSE_DELAY_MS = 2500;
 
 export function useHostRoom<TIn>(options: HostRoomOptions<TIn>) {
   const { game, maxPlayers } = options;
@@ -65,7 +73,7 @@ export function useHostRoom<TIn>(options: HostRoomOptions<TIn>) {
 
   const reject = (conn: DataConnection, reason: RejectReason) => {
     const msg: SystemMessage = { type: "reject", reason };
-    sendTo(conn, msg);
+    for (const delay of REJECT_RESEND_MS) setTimeout(() => sendTo(conn, msg), delay);
     setTimeout(() => conn.close(), REJECT_CLOSE_DELAY_MS);
   };
 
@@ -208,6 +216,8 @@ export function useHostRoom<TIn>(options: HostRoomOptions<TIn>) {
         const conn = p.conn;
         if (!conn) continue;
         sendTo(conn, ping);
+        const snap = optsRef.current.snapshot?.(p.id);
+        if (snap !== undefined) sendTo(conn, snap);
         const ice = conn.peerConnection?.iceConnectionState;
         const lost = ice === "disconnected" || ice === "failed" || ice === "closed";
         const beats = lost ? (lostBeats.get(conn) ?? 0) + 1 : 0;

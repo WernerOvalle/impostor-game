@@ -13,16 +13,17 @@ type Props = {
   onVote: (seat: number) => void;
   /** Controles extra del anfitrión. */
   actions?: React.ReactNode;
+  isHost?: boolean;
 };
 
 /** Vista de un jugador durante la ronda; la usan tanto el anfitrión como los que se unen. */
-export default function OnlineView({ state, receivedAt, onVote, actions }: Props) {
+export default function OnlineView({ state, receivedAt, onVote, actions, isHost = false }: Props) {
   return (
     <div className="flex w-full flex-col gap-4">
       {state.phase === "playing" && (
         <>
           <RoleCard key={`${state.seat}-${state.word}`} isImpostor={state.isImpostor} word={state.word} />
-          <DebateTimer endsAt={receivedAt + state.secondsLeft * 1000} />
+          <DebateTimer secondsLeft={state.secondsLeft} receivedAt={receivedAt} paused={state.paused} isHost={isHost} />
         </>
       )}
       {state.phase === "voting" && (
