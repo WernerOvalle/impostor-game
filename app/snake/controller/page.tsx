@@ -33,7 +33,7 @@ function statusText(you: YouMessage | null): { title: string; detail: string } {
       return { title: "¡Prepárate!", detail: "La partida está por empezar." };
     case "playing":
       return you.alive
-        ? { title: "¡A jugar!", detail: "Mira la pantalla y esquiva a todos." }
+        ? { title: "¡A jugar!", detail: "Mira la pantalla. Las paredes te llevan al otro lado." }
         : { title: "Eliminado 💀", detail: "Espera a que termine la ronda." };
     case "ended":
       if (you.winner) return { title: "¡Ganaste! 🏆", detail: "Fuiste la última serpiente viva." };

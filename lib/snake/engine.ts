@@ -1,5 +1,6 @@
 // Motor del Snake multijugador. Lógica pura (sin React ni red): el host es la
 // única autoridad y llama a `step()` en cada tick.
+// El tablero es toroidal: al salir por un borde se reaparece por el opuesto.
 
 export type Dir = "up" | "down" | "left" | "right";
 export const DIRS: readonly Dir[] = ["up", "down", "left", "right"];
@@ -97,7 +98,11 @@ export function step(state: GameState, rand: () => number = Math.random): StepRe
     if (next && next !== OPPOSITE[s.dir]) s.dir = next;
     const head = s.body[0];
     const d = DELTA[s.dir];
-    const newHead = { x: head.x + d.x, y: head.y + d.y };
+    // Módulo con ajuste: un índice negativo reaparece por el borde contrario.
+    const newHead = {
+      x: (((head.x + d.x) % state.width) + state.width) % state.width,
+      y: (((head.y + d.y) % state.height) + state.height) % state.height,
+    };
     s.body.unshift(newHead);
     const k = key(newHead);
     if (foodKeys.has(k)) {
@@ -121,9 +126,8 @@ export function step(state: GameState, rand: () => number = Math.random): StepRe
   for (const s of alive) {
     const h = s.body[0];
     const hk = key(h);
-    const outside = h.x < 0 || h.y < 0 || h.x >= state.width || h.y >= state.height;
-    // Pared, cuerpo (propio o ajeno) o cabeza con cabeza (mueren ambos).
-    if (outside || bodyCells.has(hk) || (headCount.get(hk) ?? 0) > 1) dead.push(s);
+    // Cuerpo (propio o ajeno) o cabeza con cabeza (mueren ambos). Las paredes se atraviesan.
+    if (bodyCells.has(hk) || (headCount.get(hk) ?? 0) > 1) dead.push(s);
   }
   for (const s of dead) {
     s.alive = false;
