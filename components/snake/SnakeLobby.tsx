@@ -90,7 +90,7 @@ export default function SnakeLobby({ roomCode, joinUrl, players, colorIndexOf, m
           type="button"
           onClick={onStart}
           disabled={!canStart}
-          className={`btn-press mt-8 w-full rounded-2xl py-6 text-2xl font-black uppercase tracking-widest transition ${
+          className={`btn-press mt-6 w-full rounded-2xl py-6 text-2xl font-black uppercase tracking-widest transition ${
             canStart
               ? "bg-green-600 text-white hover:bg-green-500 glow-green border border-green-400/50"
               : "cursor-not-allowed border-2 border-[#1e1e40] bg-[#0a0a1a] text-gray-600"
@@ -99,6 +99,9 @@ export default function SnakeLobby({ roomCode, joinUrl, players, colorIndexOf, m
         >
           {canStart ? "▶ Empezar" : `Mínimo ${minPlayers} jugadores`}
         </button>
+        <p className="mt-4 text-center text-base text-gray-400">
+          Si sales por un borde, reapareces por el lado contrario.
+        </p>
       </div>
     </div>
   );
