@@ -42,4 +42,17 @@ export const GAMES: GameEntry[] = [
     href: "/snake/host",
     joinPath: "/snake/controller",
   },
+  {
+    id: "mimica",
+    title: "Mímicas",
+    description: "Retos nuevos para actuar. Se anotan los jugadores, quién atinó y el puntaje.",
+    emoji: "🎭",
+    accent: {
+      text: "text-amber-300",
+      border: "hover:border-amber-400/60",
+      glow: "hover:shadow-[0_0_40px_rgba(251,191,36,0.25)]",
+    },
+    players: "2 a 12 jugadores · una pantalla",
+    href: "/mimica",
+  },
 ];
