@@ -5,6 +5,7 @@ import BackToMenu from "@/components/BackToMenu";
 import { checkChromeAi, createChromeAiSession, type AiStatus } from "@/lib/mimica/chromeAi";
 import { drawPrompt, type PromptSource } from "@/lib/mimica/nextPrompt";
 import { loadUsedPrompts } from "@/lib/mimica/usedPrompts";
+import type { Level, RoundResult } from "@/lib/mimica/adaptive";
 
 type Player = { name: string; score: number };
 type Phase = "setup" | "handoff" | "acting" | "scoring" | "results";
@@ -43,12 +44,15 @@ export default function MimicaPage() {
   const [round, setRound] = useState(1);
   const [prompt, setPrompt] = useState("");
   const [source, setSource] = useState<PromptSource | null>(null);
+  const [nivel, setNivel] = useState<Level>("media");
+  const [tools, setTools] = useState<string[]>([]);
   const [guessed, setGuessed] = useState<string[]>([]);
   const [aiStatus, setAiStatus] = useState<AiStatus>("checking");
   const [download, setDownload] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
 
   const usedRef = useRef<Set<string>>(new Set());
+  const historyRef = useRef<RoundResult[]>([]);
   const sessionRef = useRef<LanguageModelSession | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -103,13 +107,15 @@ export default function MimicaPage() {
   const dealPrompt = useCallback(async () => {
     setBusy(true);
     try {
-      const drawn = await drawPrompt(usedRef.current, sessionRef.current);
+      const drawn = await drawPrompt(usedRef.current, sessionRef.current, historyRef.current, players.length);
       setPrompt(drawn.text);
       setSource(drawn.source);
+      setNivel(drawn.nivel);
+      setTools(drawn.tools);
     } finally {
       setBusy(false);
     }
-  }, []);
+  }, [players.length]);
 
   const startGame = async () => {
     if (players.length < MIN_PLAYERS) {
@@ -124,6 +130,7 @@ export default function MimicaPage() {
       setTurn(0);
       setRound(1);
       setGuessed([]);
+      historyRef.current = [];
       await dealPrompt();
       setPhase("handoff");
     } finally {
@@ -133,6 +140,10 @@ export default function MimicaPage() {
 
   const skipPrompt = async () => {
     if (busy) return;
+    historyRef.current = [
+      ...historyRef.current,
+      { reto: prompt, nivel, aciertos: 0, posibles: Math.max(1, players.length - 1), saltado: true },
+    ];
     await dealPrompt();
   };
 
@@ -148,6 +159,10 @@ export default function MimicaPage() {
   const confirmScore = async () => {
     if (!actor || busy) return;
     const hits = guessed.length;
+    historyRef.current = [
+      ...historyRef.current,
+      { reto: prompt, nivel, aciertos: hits, posibles: Math.max(1, players.length - 1), saltado: false },
+    ];
     setPlayers((prev) =>
       prev.map((p) => {
         if (p.name === actor.name) return { ...p, score: p.score + (hits > 0 ? 1 : 0) };
@@ -171,6 +186,7 @@ export default function MimicaPage() {
     setRound(1);
     setPrompt("");
     setGuessed([]);
+    historyRef.current = [];
     setPhase("setup");
   };
 
@@ -248,6 +264,9 @@ export default function MimicaPage() {
             Quien actúa gana 1 punto si alguien atina. Cada persona que adivina también gana 1 punto. Si el reto está muy difícil, se puede pedir otro.
           </p>
 
+          <a href="/pruebas-ia" className="text-center text-xs font-bold uppercase tracking-widest text-gray-500 hover:text-white">
+            Ver pruebas de la IA
+          </a>
           <button
             type="button"
             onClick={() => void startGame()}
@@ -297,7 +316,11 @@ export default function MimicaPage() {
             <div className="glass-panel flex flex-1 flex-col items-center justify-center gap-6 rounded-3xl p-8 text-center">
               <p className="text-sm font-bold uppercase tracking-widest text-gray-400">Haz la mímica de</p>
               <h2 className="text-4xl font-black leading-tight text-white sm:text-5xl">{busy ? "…" : prompt}</h2>
+              <p className="text-sm font-bold uppercase tracking-widest text-amber-200">Nivel {nivel}</p>
               <p className="text-sm text-gray-400">{aiLabel(aiStatus, source)}</p>
+              {tools.length > 0 && (
+                <p className="text-xs text-gray-500">La IA consultó: {tools.join(", ")}.</p>
+              )}
               <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2">
                 <button
                   type="button"

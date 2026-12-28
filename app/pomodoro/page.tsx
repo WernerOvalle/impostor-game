@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import BackToMenu from "@/components/BackToMenu";
 import BreakPanel from "@/components/pomodoro/BreakPanel";
 import { FocusDonePanel, FocusPanel } from "@/components/pomodoro/FocusPanel";
@@ -10,12 +10,57 @@ import { BreakDonePanel, SummaryPanel } from "@/components/pomodoro/SummaryPanel
 import { Button } from "@/components/pomodoro/ui";
 import { SET_SIZE, cycleIndex, endBreak, getPreset, multiplier, nextFocus, startBreak, togglePause, type Session } from "@/lib/pomodoro/engine";
 import { usePomodoro } from "@/lib/pomodoro/usePomodoro";
+import { checkModel, createModelSession } from "@/lib/llm/chrome";
+import { chooseMission, POMODORO_SYSTEM } from "@/lib/pomodoro/chooseMission";
+import { setPendingExercise } from "@/lib/pomodoro/engine";
+import { appendMissionLog, loadMissionLog } from "@/lib/pomodoro/missionLog";
 
 export default function PomodoroPage() {
   const game = usePomodoro();
   const { session, progress, now, paused, act } = game;
   const [summary, setSummary] = useState<Session | null>(null);
   const [quitting, setQuitting] = useState(false);
+  const [adaptNote, setAdaptNote] = useState("");
+  const modelRef = useRef<LanguageModelSession | null>(null);
+  const adaptedBreak = useRef("");
+
+  useEffect(() => {
+    void checkModel(POMODORO_SYSTEM).then(async (status) => {
+      if (status === "unavailable") return;
+      modelRef.current = await createModelSession(POMODORO_SYSTEM);
+    });
+    return () => {
+      modelRef.current?.destroy();
+      modelRef.current = null;
+    };
+  }, []);
+
+  // La primera misión sigue siendo mirar lejos. Las demás se adaptan a lo que la persona suele cumplir.
+  useEffect(() => {
+    if (!session || (session.phase !== "focus" && session.phase !== "focusDone")) return;
+    const key = `${session.focuses}:${session.longBreak}`;
+    if (adaptedBreak.current === key) return;
+    adaptedBreak.current = key;
+    const log = loadMissionLog();
+    const snapshot = session.missions;
+    void (async () => {
+      const used = snapshot.map((m) => m.exerciseId);
+      let note = "";
+      for (let i = 1; i < snapshot.length; i++) {
+        const others = used.filter((_, j) => j !== i);
+        const choice = await chooseMission(modelRef.current, log, others);
+        used[i] = choice.id;
+        if (choice.id !== snapshot[i].exerciseId) act((s) => setPendingExercise(s, i, choice.id));
+        if (choice.source === "chrome") note = "La IA eligió estas misiones según las que sueles cumplir.";
+        else if (log.length > 0) note = "Estas misiones se ajustaron a las que sueles cumplir.";
+      }
+      setAdaptNote(note);
+    })();
+  }, [session, act]);
+
+  const rememberMissions = (s: Session) => {
+    appendMissionLog(s.missions.filter((m) => m.status !== "pending").map((m) => ({ id: m.exerciseId, done: m.status === "done" })));
+  };
 
   const finish = () => {
     if (!session) return;
@@ -24,6 +69,7 @@ export default function PomodoroPage() {
       const step = endBreak(s);
       return { session: step.session, events: step.events.filter((e) => e.type === "reward") };
     });
+    rememberMissions(final ?? session);
     setSummary(final ?? session);
     setQuitting(false);
     game.clear();
@@ -66,8 +112,22 @@ export default function PomodoroPage() {
 
           {session.phase === "focus" && <FocusPanel session={session} now={now} paused={paused} onPause={() => act(togglePause)} />}
           {session.phase === "focusDone" && <FocusDonePanel session={session} onBreak={() => act(startBreak)} onSkip={() => act(endBreak)} />}
-          {session.phase === "break" && <BreakPanel session={session} now={now} paused={paused} act={act} />}
-          {session.phase === "breakDone" && <BreakDonePanel session={session} onNext={() => act((s, t) => nextFocus(s, t))} onFinish={finish} />}
+          {session.phase === "break" && (
+            <>
+              {adaptNote && <p className="text-center text-sm text-sky-200">{adaptNote}</p>}
+              <BreakPanel session={session} now={now} paused={paused} act={act} />
+            </>
+          )}
+          {session.phase === "breakDone" && (
+            <BreakDonePanel
+              session={session}
+              onNext={() => {
+                rememberMissions(session);
+                act((s, t) => nextFocus(s, t));
+              }}
+              onFinish={finish}
+            />
+          )}
 
           {session.phase !== "breakDone" &&
             (quitting ? (
