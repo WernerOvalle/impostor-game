@@ -34,7 +34,7 @@ export function BreakDonePanel({ session, onNext, onFinish }: { session: Session
       </h2>
       <p className="max-w-md text-gray-300">
         {perfect
-          ? `Llevas ${session.combo} ${session.combo === 1 ? "descanso perfecto" : "descansos perfectos seguidos"}. Tu combo ahora multiplica los puntos por ×${multiplier(session.combo)}.`
+          ? `Llevas ${session.combo} ${session.combo === 1 ? "descanso perfecto" : "descansos perfectos seguidos"}. Tu combo ahora es ×${multiplier(session.combo)}.`
           : "Cumple todas las misiones del próximo descanso para recuperar el combo."}
       </p>
       <SessionStats session={session} />
