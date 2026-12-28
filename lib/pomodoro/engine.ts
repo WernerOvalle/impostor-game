@@ -180,9 +180,12 @@ function makeMission(preset: Preset, exclude: string[], rng: Rng): Mission {
 
 function dealMissions(preset: Preset, long: boolean, seen: string[], rng: Rng): { missions: Mission[]; seen: string[] } {
   const count = long ? preset.longMissions : preset.shortMissions;
-  const missions: Mission[] = [];
+  const base = EXERCISES[0];
+  const missions: Mission[] = [
+    { exerciseId: base.id, seconds: Math.max(4, Math.round(base.seconds * preset.exerciseScale)), status: "pending" },
+  ];
   let history = [...seen];
-  for (let i = 0; i < count; i++) {
+  for (let i = 1; i < count; i++) {
     const inBreak = missions.map((m) => m.exerciseId);
     if (EXERCISES.every((e) => history.includes(e.id) || inBreak.includes(e.id))) history = [];
     const m = makeMission(preset, [...history, ...inBreak], rng);

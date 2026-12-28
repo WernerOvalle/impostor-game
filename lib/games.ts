@@ -58,7 +58,7 @@ export const GAMES: GameEntry[] = [
   {
     id: "pomodoro",
     title: "Pomodoro",
-    description: "Enfócate y suma puntos. En cada descanso, cumple misiones mirando a lo lejos para ejercitar la vista.",
+    description: "Enfócate y suma puntos. En cada descanso, cumple misiones mirando a lo lejos para descansar la vista.",
     emoji: "🍅",
     accent: {
       text: "text-sky-300",

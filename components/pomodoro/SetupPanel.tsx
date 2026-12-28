@@ -28,7 +28,7 @@ export default function SetupPanel({ onStart }: { onStart: (preset: PresetId, ta
           Pomodoro
         </h1>
         <p className="mx-auto mt-3 max-w-md text-sm text-gray-400">
-          Concéntrate para cosechar pomodoros. En cada descanso, cumple misiones mirando a lo lejos para cuidar tu vista y sumar puntos.
+          Concéntrate para cosechar pomodoros. En cada descanso, mira a lo lejos para descansar la vista. Las misiones le dan variedad a esa pausa y te suman puntos.
         </p>
       </div>
 
