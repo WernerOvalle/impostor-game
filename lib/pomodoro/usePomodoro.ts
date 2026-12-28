@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useWakeLock } from "@/lib/useWakeLock";
 import { buzz, playChime, speak, stopSpeaking, unlockAudio } from "./audio";
 import { createSession, formatTime, getPreset, isPaused, tick, timeLeft, type GameEvent, type PresetId, type Session, type Step } from "./engine";
-import { fillVariant, getExercise } from "./exercises";
+import { getExercise } from "./exercises";
 import { ACHIEVEMENTS, EMPTY_PROGRESS, applyEvents, loadProgress, loadSession, rollDay, saveProgress, saveSession, type Progress } from "./progress";
 
 export type Toast = { id: number; text: string };
@@ -54,7 +54,7 @@ export function usePomodoro() {
             break;
           case "missionStart":
             chime("start");
-            say(fillVariant(getExercise(e.mission.exerciseId).voice, e.mission.variant));
+            say(getExercise(e.mission.exerciseId).voice);
             break;
           case "cue":
             chime("cue");

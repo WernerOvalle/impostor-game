@@ -64,14 +64,12 @@ export const PRESETS: Preset[] = [
 
 export const POINTS = {
   focus: 100,
-  observation: 10,
   perfectShort: 50,
   perfectLong: 100,
   fullSet: 150,
 };
 
 export const MAX_TASK = 60;
-export const MAX_NOTE = 80;
 
 export function getPreset(id: string): Preset {
   return PRESETS.find((p) => p.id === id) ?? PRESETS[0];
@@ -82,10 +80,8 @@ export type MissionStage = "ready" | "countdown" | "active" | "confirm";
 
 export type Mission = {
   exerciseId: string;
-  variant?: string;
   seconds: number;
   status: "pending" | "done" | "skipped";
-  note?: string;
 };
 
 /** Reloj que puede pausarse. Corriendo usa `endsAt`; pausado, `left`. */
@@ -123,7 +119,7 @@ export type GameEvent =
   | { type: "breakDone" }
   | { type: "reward"; reward: Reward; kind: RewardKind };
 
-export type RewardKind = "focus" | "mission" | "observation" | "perfect" | "set";
+export type RewardKind = "focus" | "mission" | "perfect" | "set";
 
 export type Step = { session: Session; events: GameEvent[] };
 
@@ -169,10 +165,8 @@ function makeMission(preset: Preset, exclude: string[], rng: Rng): Mission {
   let pool = EXERCISES.filter((e) => !exclude.includes(e.id));
   if (pool.length === 0) pool = EXERCISES;
   const ex = pool[Math.floor(rng() * pool.length)];
-  const variant = ex.variants ? ex.variants[Math.floor(rng() * ex.variants.length)] : undefined;
   return {
     exerciseId: ex.id,
-    variant,
     seconds: Math.max(4, Math.round(ex.seconds * preset.exerciseScale)),
     status: "pending",
   };
@@ -353,21 +347,19 @@ export function startMission(s: Session, now: number): Step {
   });
 }
 
-function settleMission(s: Session, status: "done" | "skipped", note?: string): Session {
+function settleMission(s: Session, status: "done" | "skipped"): Session {
   const idx = s.missions.findIndex((m) => m.status === "pending");
-  const missions = s.missions.map((m, i) => (i === idx ? { ...m, status, note } : m));
+  const missions = s.missions.map((m, i) => (i === idx ? { ...m, status } : m));
   return { ...s, missions, stage: "ready", missionClock: null, cuesFired: 0 };
 }
 
-export function confirmMission(s: Session, note: string, now: number): Step {
+export function confirmMission(s: Session, now: number): Step {
   const m = currentMission(s);
   if (s.phase !== "break" || s.stage !== "confirm" || !m) return ok(s);
   const ex = getExercise(m.exerciseId);
-  const clean = ex.question ? note.trim().slice(0, MAX_NOTE) : "";
   const events: GameEvent[] = [];
-  let next = settleMission(s, "done", clean || undefined);
+  let next = settleMission(s, "done");
   next = award({ ...next, missionsDone: next.missionsDone + 1 }, "mission", ex.title, ex.points, events);
-  if (clean) next = award(next, "observation", "Observación anotada", POINTS.observation, events);
   if (timeLeft(next.clock, now) === 0) next = closeBreak(next, events);
   return ok(next, events);
 }

@@ -28,7 +28,7 @@ export default function SetupPanel({ onStart }: { onStart: (preset: PresetId, ta
           Pomodoro
         </h1>
         <p className="mx-auto mt-3 max-w-md text-sm text-gray-400">
-          Concéntrate para cosechar pomodoros. En cada descanso, mira a lo lejos para descansar la vista. Las misiones le dan variedad a esa pausa y te suman puntos.
+          Concéntrate para cosechar pomodoros. En cada descanso, mira a lo lejos y mueve la vista con calma para descansar los ojos y sumar puntos.
         </p>
       </div>
 
@@ -73,7 +73,6 @@ export default function SetupPanel({ onStart }: { onStart: (preset: PresetId, ta
       <ul className="grid gap-2 text-sm text-gray-300 sm:grid-cols-2">
         <li>🍅 Completa un pomodoro: +{POINTS.focus}</li>
         <li>👀 Cumple una misión de visión: +25 a +40</li>
-        <li>📝 Anota lo que viste: +{POINTS.observation}</li>
         <li>✨ Descanso perfecto: +{POINTS.perfectShort} y sube tu combo</li>
         <li className="sm:col-span-2">
           🧺 Cada {SET_SIZE} pomodoros: +{POINTS.fullSet} y un descanso largo. Saltar una misión reinicia el combo.

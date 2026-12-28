@@ -1,8 +1,6 @@
 "use client";
 
-import { useState } from "react";
 import {
-  MAX_NOTE,
   POINTS,
   canStartMission,
   confirmMission,
@@ -20,7 +18,7 @@ import {
   type Session,
   type Step,
 } from "@/lib/pomodoro/engine";
-import { fillVariant, getExercise } from "@/lib/pomodoro/exercises";
+import { getExercise } from "@/lib/pomodoro/exercises";
 import { MissionList } from "./FocusPanel";
 import TimerRing from "./TimerRing";
 import { Bar, Button, Label, display } from "./ui";
@@ -102,7 +100,6 @@ function MissionCard({
   paused: boolean;
   act: Act;
 }) {
-  const [note, setNote] = useState("");
   const ex = getExercise(mission.exerciseId);
   const stage = session.stage;
   const missionLeft = session.missionClock ? timeLeft(session.missionClock, now) : 0;
@@ -149,43 +146,23 @@ function MissionCard({
 
   if (stage === "confirm") {
     return (
-      <form
-        className="flex flex-col gap-4"
-        onSubmit={(e) => {
-          e.preventDefault();
-          act((s, t) => confirmMission(s, note, t));
-        }}
-      >
+      <div className="flex flex-col gap-4">
         {header}
         <p className="text-center text-gray-300">¿Cumpliste la misión?</p>
-        {ex.question && (
-          <label className="flex flex-col gap-2 text-sm text-gray-300">
-            <span>
-              {fillVariant(ex.question, mission.variant)} <span className="text-sky-300">(+{points(session, POINTS.observation)} extra)</span>
-            </span>
-            <input
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-              maxLength={MAX_NOTE}
-              placeholder="Opcional"
-              className="rounded-2xl border border-[#2a2a5a] bg-[#050510] px-4 py-3 text-white outline-none focus:border-sky-400"
-            />
-          </label>
-        )}
         <div className="grid grid-cols-2 gap-3">
           <Button tone="ghost" onClick={() => act(skipMission)}>
             No la hice
           </Button>
-          <Button type="submit">Sí, la hice</Button>
+          <Button onClick={() => act(confirmMission)}>✓ La hice</Button>
         </div>
-      </form>
+      </div>
     );
   }
 
   return (
     <div className="flex flex-col items-center gap-4 text-center">
       {header}
-      <p className="max-w-md text-lg text-gray-200">{fillVariant(ex.instructions, mission.variant)}</p>
+      <p className="max-w-md text-lg text-gray-200">{ex.instructions}</p>
       <p className="text-sm text-gray-400">
         Dura {mission.seconds} segundos. {ex.cueEvery ? "Un sonido te marcará cada cambio." : "Un sonido te avisará cuando termines."}
       </p>
