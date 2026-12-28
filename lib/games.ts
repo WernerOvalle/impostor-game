@@ -55,4 +55,17 @@ export const GAMES: GameEntry[] = [
     players: "2 a 12 jugadores · una pantalla",
     href: "/mimica",
   },
+  {
+    id: "pomodoro",
+    title: "Pomodoro",
+    description: "Enfócate y suma puntos. En cada descanso, cumple misiones mirando a lo lejos para descansar la vista.",
+    emoji: "🍅",
+    accent: {
+      text: "text-sky-300",
+      border: "hover:border-sky-400/60",
+      glow: "hover:shadow-[0_0_40px_rgba(56,189,248,0.25)]",
+    },
+    players: "1 jugador · una pantalla",
+    href: "/pomodoro",
+  },
 ];
