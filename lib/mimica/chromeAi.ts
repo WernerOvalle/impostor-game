@@ -1,68 +1,43 @@
+import { checkModel, createModelSession, type AiStatus } from "@/lib/llm/chrome";
 import { cleanPrompt } from "./promptText";
+import { askWithTools } from "@/lib/llm/chrome";
+import { LEVEL_HINT, fitsLevel, type Level } from "./adaptive";
+import { mimicaTools } from "./gameTools";
+import type { RoundResult } from "./adaptive";
+import type { ToolCall } from "@/lib/llm/tools";
 
-export type AiStatus = "checking" | "ready" | "downloadable" | "downloading" | "unavailable";
+export type { AiStatus };
 
-const SESSION_OPTIONS = {
-  expectedInputs: [{ type: "text" as const, languages: ["es", "en"] }],
-  expectedOutputs: [{ type: "text" as const, languages: ["es"] }],
-  initialPrompts: [
-    {
-      role: "system" as const,
-      content:
-        "Inventas retos cortos para un juego de mímicas. Responde en español. El reto debe ser concreto y representable sin hablar: un animal, un objeto, una profesión, una acción, un lugar o una situación. Entre 1 y 6 palabras. Sin explicación.",
-    },
-  ],
-};
+const SYSTEM =
+  "Inventas retos cortos para un juego de mímicas. Responde en español y solo con JSON. El reto debe ser concreto y representable sin hablar. Sin explicación.";
 
-const RESPONSE_SCHEMA = {
-  type: "object",
-  properties: {
-    reto: { type: "string" },
-  },
-  required: ["reto"],
-  additionalProperties: false,
-};
-
-function hasLanguageModel(): boolean {
-  return typeof LanguageModel !== "undefined" && !!LanguageModel;
+export function checkChromeAi(): Promise<AiStatus> {
+  return checkModel(SYSTEM);
 }
 
-export async function checkChromeAi(): Promise<AiStatus> {
-  if (!hasLanguageModel()) return "unavailable";
-  try {
-    const availability = await LanguageModel!.availability(SESSION_OPTIONS);
-    if (availability === "available") return "ready";
-    if (availability === "downloadable") return "downloadable";
-    if (availability === "downloading") return "downloading";
-    return "unavailable";
-  } catch {
-    return "unavailable";
-  }
+export function createChromeAiSession(onProgress?: (ratio: number) => void) {
+  return createModelSession(SYSTEM, onProgress);
 }
 
-/** Crea la sesión. Si el modelo aún no está, Chrome lo descarga (hace falta un clic previo). */
-export async function createChromeAiSession(onProgress?: (ratio: number) => void): Promise<LanguageModelSession | null> {
-  if (!hasLanguageModel()) return null;
-  try {
-    return await LanguageModel!.create({
-      ...SESSION_OPTIONS,
-      monitor(monitor) {
-        monitor.addEventListener("downloadprogress", (event) => {
-          const loaded = (event as Event & { loaded?: number }).loaded;
-          if (typeof loaded === "number") onProgress?.(loaded);
-        });
-      },
-    });
-  } catch {
-    return null;
-  }
-}
+export type Invented = { text: string; calls: ToolCall[] };
 
-export async function inventPrompt(session: LanguageModelSession, avoid: string[]): Promise<string | null> {
-  const avoidText = avoid.length > 0 ? avoid.slice(-40).join("; ") : "ninguno";
-  const raw = await session.prompt(
-    `Inventa un reto de mímica nuevo y distinto. No repitas ninguno de estos: ${avoidText}. Devuelve solo el reto.`,
-    { responseConstraint: RESPONSE_SCHEMA }
+/** El modelo consulta resultados de la partida y propone un reto del nivel pedido. */
+export async function inventAdaptivePrompt(
+  session: LanguageModelSession,
+  level: Level,
+  history: RoundResult[],
+  players: number,
+  avoid: string[]
+): Promise<Invented | null> {
+  const tools = mimicaTools(history, players);
+  const avoidText = avoid.length > 0 ? avoid.slice(-30).join("; ") : "ninguno";
+  const { answer, calls } = await askWithTools(
+    session,
+    tools,
+    `El siguiente reto debe ser de nivel ${level}: ${LEVEL_HINT[level]}. No repitas: ${avoidText}. Puedes usar nivel_sugerido y ver_resultados. Responde solo {"reto":"..."}.`
   );
-  return cleanPrompt(raw);
+  const raw = answer && typeof answer.reto === "string" ? answer.reto : null;
+  const text = raw ? cleanPrompt(raw) : null;
+  if (!text || !fitsLevel(text, level)) return null;
+  return { text, calls };
 }

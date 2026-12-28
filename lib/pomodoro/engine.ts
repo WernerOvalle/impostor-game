@@ -372,6 +372,20 @@ export function skipMission(s: Session, now: number): Step {
   return ok(next, events);
 }
 
+
+/** Cambia un ejercicio pendiente por otro, sin tocar los ya cumplidos. */
+export function setPendingExercise(s: Session, index: number, exerciseId: string): Step {
+  if (s.phase !== "focus" && s.phase !== "focusDone" && s.phase !== "break") return ok(s);
+  const mission = s.missions[index];
+  if (!mission || mission.status !== "pending") return ok(s);
+  const ex = getExercise(exerciseId);
+  const seconds = Math.max(4, Math.round(ex.seconds * getPreset(s.presetId).exerciseScale));
+  return ok({
+    ...s,
+    missions: s.missions.map((m, i) => (i === index ? { ...m, exerciseId: ex.id, seconds } : m)),
+  });
+}
+
 export function swapMission(s: Session, rng: Rng = Math.random): Step {
   if (s.phase !== "break" || s.stage !== "ready") return ok(s);
   const idx = s.missions.findIndex((m) => m.status === "pending");
