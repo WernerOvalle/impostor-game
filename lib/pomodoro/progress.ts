@@ -38,11 +38,11 @@ export const EMPTY_PROGRESS: Progress = {
 
 export const LEVELS = [
   { xp: 0, name: "Semilla", emoji: "🌱" },
-  { xp: 300, name: "Brote", emoji: "🌿" },
-  { xp: 800, name: "Explorador", emoji: "🧭" },
-  { xp: 1600, name: "Vigía", emoji: "🔭" },
-  { xp: 3000, name: "Halcón", emoji: "🦅" },
-  { xp: 5000, name: "Leyenda del horizonte", emoji: "🏆" },
+  { xp: 500, name: "Brote", emoji: "🌿" },
+  { xp: 1500, name: "Explorador", emoji: "🧭" },
+  { xp: 3500, name: "Vigía", emoji: "🔭" },
+  { xp: 7000, name: "Halcón", emoji: "🦅" },
+  { xp: 12000, name: "Leyenda del horizonte", emoji: "🏆" },
 ];
 
 export function levelFor(xp: number) {

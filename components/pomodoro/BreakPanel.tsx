@@ -193,11 +193,11 @@ function MissionCard({
         Empezar misión
       </Button>
       {!canStart && !paused && <p className="text-sm text-amber-200">Ya no queda tiempo suficiente en este descanso para esta misión.</p>}
-      <div className="flex gap-6 text-xs font-bold uppercase tracking-widest text-gray-500">
-        <button type="button" onClick={() => act((s) => swapMission(s))} className="hover:text-white">
+      <div className="flex gap-6 text-gray-500">
+        <button type="button" onClick={() => act((s) => swapMission(s))} className="text-xs font-bold uppercase tracking-widest hover:text-white">
           Cambiar misión
         </button>
-        <button type="button" onClick={() => act(skipMission)} className="hover:text-white">
+        <button type="button" onClick={() => act(skipMission)} className="text-xs font-bold uppercase tracking-widest hover:text-white">
           Saltar
         </button>
       </div>

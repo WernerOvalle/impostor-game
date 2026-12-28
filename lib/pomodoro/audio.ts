@@ -42,6 +42,7 @@ export function playChime(kind: Chime) {
 
 export function buzz(pattern: number | number[]) {
   try {
+    if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
     navigator.vibrate?.(pattern);
   } catch {
     // Sin vibración en este equipo.

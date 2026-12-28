@@ -129,5 +129,5 @@ export function getExercise(id: string): Exercise {
 }
 
 export function fillVariant(text: string, variant?: string): string {
-  return text.replaceAll("{variant}", variant ?? "");
+  return text.replace(/\{variant\}/g, variant ?? "");
 }

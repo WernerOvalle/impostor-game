@@ -50,16 +50,6 @@ export default function PomodoroPage() {
         </div>
       </div>
 
-      {game.toast && (
-        <div
-          key={game.toast.id}
-          role="status"
-          className="pointer-events-none fixed inset-x-4 bottom-6 z-50 mx-auto max-w-md rounded-2xl border border-sky-400/50 bg-[#0a0a20] px-4 py-3 text-center text-sm font-bold text-sky-200 shadow-lg animate-slide-up"
-        >
-          {game.toast.text}
-        </div>
-      )}
-
       {!game.ready ? null : summary ? (
         <>
           <SummaryPanel session={summary} ranked={getPreset(summary.presetId).ranked} onDone={() => setSummary(null)} />
@@ -72,7 +62,7 @@ export default function PomodoroPage() {
         </>
       ) : (
         <section className="flex flex-col gap-4">
-          <Hud session={session} />
+          <Hud session={session} toast={game.toast?.text ?? null} />
 
           {session.phase === "focus" && <FocusPanel session={session} now={now} paused={paused} onPause={() => act(togglePause)} />}
           {session.phase === "focusDone" && <FocusDonePanel session={session} onBreak={() => act(startBreak)} onSkip={() => act(endBreak)} />}
@@ -105,7 +95,7 @@ export default function PomodoroPage() {
   );
 }
 
-function Hud({ session }: { session: Session }) {
+function Hud({ session, toast }: { session: Session; toast: string | null }) {
   const index = cycleIndex(session);
   const done = session.phase === "focus" ? index - 1 : index;
   const preset = getPreset(session.presetId);
@@ -134,6 +124,9 @@ function Hud({ session }: { session: Session }) {
           <p className="text-lg font-black tabular-nums text-sky-300">{session.score}</p>
         </div>
       </div>
+      <p role="status" className={`min-h-5 w-full text-sm ${toast ? "font-bold text-emerald-300" : "text-gray-500"}`}>
+        {toast ?? (preset.ranked ? "Cada punto suma XP a tu nivel." : "Modo de prueba: los puntos no se guardan.")}
+      </p>
     </div>
   );
 }
