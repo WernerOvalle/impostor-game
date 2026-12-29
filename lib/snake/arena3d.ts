@@ -4,13 +4,14 @@ import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+import { SNAKE_COLORS } from "./colors";
 import { GRID_HEIGHT, GRID_WIDTH, TICK_MS, type Dir, type GameState, type Point } from "./engine";
 
 const MAX_SEGMENTS = GRID_WIDTH * GRID_HEIGHT;
 const MAX_HEADS = 8;
 const MAX_FOOD = 8;
-const BODY_H = 0.42;
-const HEAD_H = 0.58;
+const BODY_H = 0.62;
+const HEAD_H = 0.84;
 
 type Pose = { x: number; y: number };
 
@@ -59,13 +60,12 @@ export function createArena(canvas: HTMLCanvasElement): ArenaHandle {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.08;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
 
   const scene = new THREE.Scene();
-  scene.fog = new THREE.Fog(0x050510, 42, 78);
   scene.background = new THREE.Color(0x050510);
 
-  const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 160);
+  const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 220);
 
   const hemi = new THREE.HemisphereLight(0x9eb6ff, 0x12081f, 0.55);
   scene.add(hemi);
@@ -97,7 +97,7 @@ export function createArena(canvas: HTMLCanvasElement): ArenaHandle {
 
   const floor = new THREE.Mesh(
     new THREE.PlaneGeometry(boardW + 0.4, boardD + 0.4),
-    new THREE.MeshStandardMaterial({ color: 0x10102c, roughness: 0.88, metalness: 0.08 })
+    new THREE.MeshStandardMaterial({ color: 0x17173a, roughness: 0.82, metalness: 0.06 })
   );
   floor.rotation.x = -Math.PI / 2;
   floor.position.y = 0.01;
@@ -121,14 +121,14 @@ export function createArena(canvas: HTMLCanvasElement): ArenaHandle {
   gridGeo.setAttribute("position", new THREE.Float32BufferAttribute(gridPoints, 3));
   const grid = new THREE.LineSegments(
     gridGeo,
-    new THREE.LineBasicMaterial({ color: 0x4c4c96, transparent: true, opacity: 0.42 })
+    new THREE.LineBasicMaterial({ color: 0x6d6dc4, transparent: true, opacity: 0.55 })
   );
   scene.add(grid);
 
   const railMat = new THREE.MeshStandardMaterial({
     color: 0x67e8f9,
     emissive: 0x22d3ee,
-    emissiveIntensity: 1.4,
+    emissiveIntensity: 0.85,
     roughness: 0.35,
     metalness: 0.2,
   });
@@ -166,24 +166,36 @@ export function createArena(canvas: HTMLCanvasElement): ArenaHandle {
     scene.add(post);
   }
 
-  const bodyGeo = new RoundedBoxGeometry(0.74, BODY_H, 0.74, 2, 0.12);
-  const bodyMat = new THREE.MeshStandardMaterial({
-    color: 0xffffff,
-    roughness: 0.32,
-    metalness: 0.12,
-    emissive: 0xffffff,
-    emissiveIntensity: 0.55,
-  });
-  const bodies = new THREE.InstancedMesh(bodyGeo, bodyMat, MAX_SEGMENTS);
-  bodies.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-  bodies.castShadow = true;
-  bodies.receiveShadow = true;
-  bodies.count = 0;
-  scene.add(bodies);
+  const bodyGeo = new RoundedBoxGeometry(0.78, BODY_H, 0.78, 2, 0.14);
+  // Un material por color: el brillo neón tiene que conservar el color del jugador.
+  const bodyMeshes = new Map<string, THREE.InstancedMesh>();
+  const bodyMeshFor = (hex: string) => {
+    const key = hex.toLowerCase();
+    const existing = bodyMeshes.get(key);
+    if (existing) return existing;
+    const material = new THREE.MeshStandardMaterial({
+      color: hex,
+      roughness: 0.38,
+      metalness: 0.08,
+      emissive: hex,
+      emissiveIntensity: 0.28,
+    });
+    const mesh = new THREE.InstancedMesh(bodyGeo, material, MAX_SEGMENTS);
+    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    mesh.count = 0;
+    scene.add(mesh);
+    bodyMeshes.set(key, mesh);
+    return mesh;
+  };
+  for (const color of SNAKE_COLORS) bodyMeshFor(color.hex);
 
-  const headGeo = new RoundedBoxGeometry(0.86, HEAD_H, 0.86, 3, 0.16);
-  const eyeGeo = new THREE.SphereGeometry(0.09, 10, 8);
-  const eyeMat = new THREE.MeshStandardMaterial({ color: 0x07071a, roughness: 0.4 });
+  const headGeo = new RoundedBoxGeometry(0.9, HEAD_H, 0.9, 3, 0.18);
+  const eyeWhite = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35 });
+  const eyePupil = new THREE.MeshStandardMaterial({ color: 0x07071a, roughness: 0.4 });
+  const eyeGeo = new THREE.SphereGeometry(0.13, 12, 10);
+  const pupilGeo = new THREE.SphereGeometry(0.07, 10, 8);
   const heads = Array.from({ length: MAX_HEADS }, () => {
     const group = new THREE.Group();
     const mesh = new THREE.Mesh(
@@ -193,12 +205,16 @@ export function createArena(canvas: HTMLCanvasElement): ArenaHandle {
         roughness: 0.28,
         metalness: 0.1,
         emissive: 0xffffff,
-        emissiveIntensity: 0.95,
+        emissiveIntensity: 0.42,
       })
     );
     mesh.castShadow = true;
-    const eyeL = new THREE.Mesh(eyeGeo, eyeMat);
-    const eyeR = new THREE.Mesh(eyeGeo, eyeMat);
+    const eyeL = new THREE.Group();
+    const eyeR = new THREE.Group();
+    eyeL.add(new THREE.Mesh(eyeGeo, eyeWhite), new THREE.Mesh(pupilGeo, eyePupil));
+    eyeR.add(new THREE.Mesh(eyeGeo, eyeWhite), new THREE.Mesh(pupilGeo, eyePupil));
+    eyeL.children[1].position.set(0, 0.02, 0.08);
+    eyeR.children[1].position.set(0, 0.02, 0.08);
     group.add(mesh, eyeL, eyeR);
     group.visible = false;
     scene.add(group);
@@ -212,7 +228,7 @@ export function createArena(canvas: HTMLCanvasElement): ArenaHandle {
       new THREE.MeshStandardMaterial({
         color: 0xfde68a,
         emissive: 0xfbbf24,
-        emissiveIntensity: 1.6,
+        emissiveIntensity: 1.05,
         roughness: 0.25,
       })
     );
@@ -224,12 +240,11 @@ export function createArena(canvas: HTMLCanvasElement): ArenaHandle {
 
   const composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
-  const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.72, 0.45, 0.22);
+  const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.38, 0.32, 0.55);
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
 
   const dummy = new THREE.Object3D();
-  const tint = new THREE.Color();
   const shade = new THREE.Color();
 
   let viewW = 1;
@@ -249,7 +264,7 @@ export function createArena(canvas: HTMLCanvasElement): ArenaHandle {
       new THREE.Vector3(-(boardW / 2 + 1.4), 1.1, -(boardD / 2 + 1.4)),
       new THREE.Vector3(boardW / 2 + 1.4, 1.1, boardD / 2 + 1.4),
     ];
-    const dir = new THREE.Vector3(0, 0.78, 0.72).normalize();
+    const dir = new THREE.Vector3(0.06, 0.52, 0.92).normalize();
     let dist = 46;
     for (let i = 0; i < 18; i++) {
       camera.position.copy(dir).multiplyScalar(dist);
@@ -295,6 +310,7 @@ export function createArena(canvas: HTMLCanvasElement): ArenaHandle {
 
     let used = 0;
     let headIndex = 0;
+    for (const mesh of bodyMeshes.values()) mesh.count = 0;
     if (state) {
       for (const snake of state.snakes) {
         if (!snake.alive || headIndex >= MAX_HEADS) continue;
@@ -310,21 +326,28 @@ export function createArena(canvas: HTMLCanvasElement): ArenaHandle {
         mat.emissive.set(hex);
         const shift = EYE_SHIFT[snake.dir];
         const spread = EYE_SPREAD[snake.dir];
-        rig.eyeL.position.set(shift.x - spread.x, 0.12, shift.z - spread.z);
-        rig.eyeR.position.set(shift.x + spread.x, 0.12, shift.z + spread.z);
+        const eyeY = HEAD_H * 0.22;
+        rig.eyeL.position.set(shift.x * 1.7 - spread.x, eyeY, shift.z * 1.7 - spread.z);
+        rig.eyeR.position.set(shift.x * 1.7 + spread.x, eyeY, shift.z * 1.7 + spread.z);
+        rig.eyeL.rotation.set(0, 0, 0);
+        rig.eyeR.rotation.set(0, 0, 0);
+        rig.eyeL.children[1].position.set(shift.x * 0.08, 0.03, shift.z * 0.08);
+        rig.eyeR.children[1].position.set(shift.x * 0.08, 0.03, shift.z * 0.08);
 
+        const bodies = bodyMeshFor(hex);
         for (let i = 1; i < snake.body.length && used < MAX_SEGMENTS; i++) {
           const pose = poseAt(snake.body, previous, i, blend);
           const world = cellToWorld(pose.x, pose.y, state.width, state.height);
-          const fade = 0.62 + 0.38 * (1 - i / snake.body.length);
+          const fade = 0.72 + 0.28 * (1 - i / snake.body.length);
           dummy.position.set(world.x, BODY_H / 2, world.z);
-          dummy.scale.setScalar(0.92 + 0.08 * fade);
+          dummy.scale.setScalar(0.94 + 0.06 * fade);
           dummy.rotation.set(0, 0, 0);
           dummy.updateMatrix();
-          bodies.setMatrixAt(used, dummy.matrix);
-          tint.set(hex);
-          shade.copy(tint).multiplyScalar(fade);
-          bodies.setColorAt(used, shade);
+          const slot = bodies.count;
+          bodies.setMatrixAt(slot, dummy.matrix);
+          shade.set(hex).multiplyScalar(fade);
+          bodies.setColorAt(slot, shade);
+          bodies.count = slot + 1;
           used++;
         }
       }
@@ -347,9 +370,10 @@ export function createArena(canvas: HTMLCanvasElement): ArenaHandle {
     for (let i = headIndex; i < heads.length; i++) heads[i].group.visible = false;
     if (!state) for (const mesh of foods) mesh.visible = false;
 
-    bodies.count = used;
-    bodies.instanceMatrix.needsUpdate = true;
-    if (bodies.instanceColor) bodies.instanceColor.needsUpdate = true;
+    for (const mesh of bodyMeshes.values()) {
+      mesh.instanceMatrix.needsUpdate = true;
+      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    }
 
     // Cuando el deslizamiento termina, estas posiciones pasan a ser el origen del siguiente tick.
     if (state && blend >= 1) snapshot(state);
