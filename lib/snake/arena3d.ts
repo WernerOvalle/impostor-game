@@ -191,11 +191,11 @@ export function createArena(canvas: HTMLCanvasElement): ArenaHandle {
   };
   for (const color of SNAKE_COLORS) bodyMeshFor(color.hex);
 
-  const headGeo = new RoundedBoxGeometry(0.9, HEAD_H, 0.9, 3, 0.18);
+  const headGeo = new RoundedBoxGeometry(0.96, HEAD_H, 0.96, 3, 0.18);
   const eyeWhite = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35 });
   const eyePupil = new THREE.MeshStandardMaterial({ color: 0x07071a, roughness: 0.4 });
-  const eyeGeo = new THREE.SphereGeometry(0.13, 12, 10);
-  const pupilGeo = new THREE.SphereGeometry(0.07, 10, 8);
+  const eyeGeo = new THREE.SphereGeometry(0.16, 12, 10);
+  const pupilGeo = new THREE.SphereGeometry(0.08, 10, 8);
   const heads = Array.from({ length: MAX_HEADS }, () => {
     const group = new THREE.Group();
     const mesh = new THREE.Mesh(
@@ -264,9 +264,9 @@ export function createArena(canvas: HTMLCanvasElement): ArenaHandle {
       new THREE.Vector3(-(boardW / 2 + 1.4), 1.1, -(boardD / 2 + 1.4)),
       new THREE.Vector3(boardW / 2 + 1.4, 1.1, boardD / 2 + 1.4),
     ];
-    const dir = new THREE.Vector3(0.06, 0.52, 0.92).normalize();
+    const dir = new THREE.Vector3(0, 0.48, 0.94).normalize();
     let dist = 46;
-    for (let i = 0; i < 18; i++) {
+    for (let i = 0; i < 40; i++) {
       camera.position.copy(dir).multiplyScalar(dist);
       camera.lookAt(0, 0.15, 0);
       camera.updateProjectionMatrix();
@@ -276,8 +276,8 @@ export function createArena(canvas: HTMLCanvasElement): ArenaHandle {
         const projected = corner.clone().project(camera);
         extent = Math.max(extent, Math.abs(projected.x), Math.abs(projected.y));
       }
-      if (extent > 0.9) dist *= 1.05;
-      else if (extent < 0.8) dist *= 0.97;
+      if (extent > 0.94) dist *= 1.04;
+      else if (extent < 0.9) dist *= 0.96;
       else break;
     }
     camera.updateProjectionMatrix();
@@ -326,9 +326,10 @@ export function createArena(canvas: HTMLCanvasElement): ArenaHandle {
         mat.emissive.set(hex);
         const shift = EYE_SHIFT[snake.dir];
         const spread = EYE_SPREAD[snake.dir];
-        const eyeY = HEAD_H * 0.22;
-        rig.eyeL.position.set(shift.x * 1.7 - spread.x, eyeY, shift.z * 1.7 - spread.z);
-        rig.eyeR.position.set(shift.x * 1.7 + spread.x, eyeY, shift.z * 1.7 + spread.z);
+        // Los ojos van encima de la cabeza para que se lean desde la cámara inclinada.
+        const eyeY = HEAD_H / 2 + 0.02;
+        rig.eyeL.position.set(shift.x * 1.5 - spread.x, eyeY, shift.z * 1.5 - spread.z);
+        rig.eyeR.position.set(shift.x * 1.5 + spread.x, eyeY, shift.z * 1.5 + spread.z);
         rig.eyeL.rotation.set(0, 0, 0);
         rig.eyeR.rotation.set(0, 0, 0);
         rig.eyeL.children[1].position.set(shift.x * 0.08, 0.03, shift.z * 0.08);
