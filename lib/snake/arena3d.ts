@@ -264,7 +264,8 @@ export function createArena(canvas: HTMLCanvasElement): ArenaHandle {
       new THREE.Vector3(-(boardW / 2 + 1.4), 1.1, -(boardD / 2 + 1.4)),
       new THREE.Vector3(boardW / 2 + 1.4, 1.1, boardD / 2 + 1.4),
     ];
-    const dir = new THREE.Vector3(0, 0.48, 0.94).normalize();
+    // Un poco más alta: el tablero usa el alto de la pantalla y se sigue viendo el volumen.
+    const dir = new THREE.Vector3(0, 0.7, 0.78).normalize();
     let dist = 46;
     for (let i = 0; i < 40; i++) {
       camera.position.copy(dir).multiplyScalar(dist);
