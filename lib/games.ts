@@ -31,7 +31,7 @@ export const GAMES: GameEntry[] = [
   {
     id: "snake",
     title: "Snake",
-    description: "Todos contra todos en la pantalla grande; cada teléfono es un mando. Las paredes se atraviesan: sales por el otro lado.",
+    description: "Todos contra todos en una arena 3D; cada teléfono es un mando. Las paredes se atraviesan: sales por el otro lado.",
     emoji: "🐍",
     accent: {
       text: "text-green-400",
